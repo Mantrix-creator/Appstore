@@ -1,0 +1,19 @@
+{
+  "slug": "tabby",
+  "repo": "TabbyML/tabby",
+  "name": "tabby",
+  "tagline": "Self-hosted AI coding assistant",
+  "category": "developer-tools",
+  "tags": [
+    "ai",
+    "codegen",
+    "coding-assistant",
+    "coding-language",
+    "developer-experience",
+    "developer-tools",
+    "gen-ai",
+    "ide"
+  ],
+  "verified": false,
+  "featured": false
+}

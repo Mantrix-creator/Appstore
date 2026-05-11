@@ -1,0 +1,17 @@
+{
+  "slug": "deepseek-tui",
+  "repo": "Hmbown/DeepSeek-TUI",
+  "name": "DeepSeek-TUI",
+  "tagline": "Coding agent for DeepSeek models that runs in your terminal",
+  "category": "developer-tools",
+  "tags": [
+    "cli",
+    "deepseek",
+    "llm",
+    "rust",
+    "terminal",
+    "tui"
+  ],
+  "verified": false,
+  "featured": false
+}
