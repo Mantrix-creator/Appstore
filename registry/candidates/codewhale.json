@@ -1,0 +1,17 @@
+{
+  "slug": "codewhale",
+  "repo": "Hmbown/CodeWhale",
+  "name": "CodeWhale",
+  "tagline": "Agentic coding terminal. DeepSeek-first, multi-provider, cache-maximal, whale-themed. Five-locale UI, CN-region endpoint, CNB mirror.",
+  "category": "developer-tools",
+  "tags": [
+    "cli",
+    "deepseek",
+    "llm",
+    "rust",
+    "terminal",
+    "tui"
+  ],
+  "verified": false,
+  "featured": false
+}
