@@ -1,0 +1,17 @@
+{
+  "slug": "codewhale",
+  "repo": "Hmbown/CodeWhale",
+  "name": "CodeWhale",
+  "tagline": "DeepSeek + MiMo coding agent in terminal",
+  "category": "developer-tools",
+  "tags": [
+    "cli",
+    "deepseek",
+    "llm",
+    "rust",
+    "terminal",
+    "tui"
+  ],
+  "verified": false,
+  "featured": false
+}
