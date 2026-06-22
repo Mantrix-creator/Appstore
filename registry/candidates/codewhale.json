@@ -1,0 +1,17 @@
+{
+  "slug": "codewhale",
+  "repo": "Hmbown/CodeWhale",
+  "name": "CodeWhale",
+  "tagline": "Open-source, community-driven agent harness",
+  "category": "developer-tools",
+  "tags": [
+    "cli",
+    "deepseek",
+    "llm",
+    "rust",
+    "terminal",
+    "tui"
+  ],
+  "verified": false,
+  "featured": false
+}
