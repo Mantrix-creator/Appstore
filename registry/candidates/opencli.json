@@ -1,0 +1,18 @@
+{
+  "slug": "opencli",
+  "repo": "jackwener/OpenCLI",
+  "name": "OpenCLI",
+  "tagline": "Make Any Website into CLI & Use your logged-in browser by AI agent. ",
+  "category": "developer-tools",
+  "tags": [
+    "ai-agent",
+    "ai-agents",
+    "ai-tools",
+    "browser-automation",
+    "browser-use",
+    "cli",
+    "playwright"
+  ],
+  "verified": false,
+  "featured": false
+}
