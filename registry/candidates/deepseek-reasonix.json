@@ -1,0 +1,19 @@
+{
+  "slug": "deepseek-reasonix",
+  "repo": "esengine/DeepSeek-Reasonix",
+  "name": "DeepSeek-Reasonix",
+  "tagline": "DeepSeek-native AI coding agent for your terminal. Engineered around prefix-cache stability — leave it running.",
+  "category": "developer-tools",
+  "tags": [
+    "agent",
+    "agent-framework",
+    "ai-agent",
+    "ai-coding",
+    "cli",
+    "coding-agent",
+    "deepseek",
+    "developer-tools"
+  ],
+  "verified": false,
+  "featured": false
+}
