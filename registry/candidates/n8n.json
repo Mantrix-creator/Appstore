@@ -1,0 +1,19 @@
+{
+  "slug": "n8n",
+  "repo": "n8n-io/n8n",
+  "name": "n8n",
+  "tagline": "Fair-code workflow automation platform with native AI capabilities. Combine visual building with custom code, self-host or cloud, 400+ integrations.",
+  "category": "developer-tools",
+  "tags": [
+    "ai",
+    "apis",
+    "automation",
+    "cli",
+    "data-flow",
+    "development",
+    "integration-framework",
+    "integrations"
+  ],
+  "verified": false,
+  "featured": false
+}
