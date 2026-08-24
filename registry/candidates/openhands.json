@@ -1,0 +1,19 @@
+{
+  "slug": "openhands",
+  "repo": "OpenHands/OpenHands",
+  "name": "OpenHands",
+  "tagline": "🙌 OpenHands: AI-Driven Development",
+  "category": "developer-tools",
+  "tags": [
+    "agent",
+    "artificial-intelligence",
+    "chatgpt",
+    "claude-ai",
+    "cli",
+    "developer-tools",
+    "gpt",
+    "llm"
+  ],
+  "verified": false,
+  "featured": false
+}

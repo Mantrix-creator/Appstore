@@ -1,0 +1,19 @@
+{
+  "slug": "herdr",
+  "repo": "herdrdev/herdr",
+  "name": "herdr",
+  "tagline": "the runtime your coding agents live on",
+  "category": "developer-tools",
+  "tags": [
+    "agent",
+    "agent-orchestration",
+    "ai",
+    "ai-agents",
+    "claude-code",
+    "cli",
+    "codex",
+    "coding-agents"
+  ],
+  "verified": false,
+  "featured": false
+}

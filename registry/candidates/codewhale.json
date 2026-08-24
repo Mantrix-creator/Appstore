@@ -1,0 +1,19 @@
+{
+  "slug": "codewhale",
+  "repo": "Hmbown/CodeWhale",
+  "name": "CodeWhale",
+  "tagline": "Open-source coding agent for your terminal, built in Rust and on a journey of continuous community improvement. Issues and PRs welcome.",
+  "category": "developer-tools",
+  "tags": [
+    "agent-orchestration",
+    "ai-agent",
+    "cli",
+    "coding-agent",
+    "local-first",
+    "mcp",
+    "multi-agent",
+    "multi-model"
+  ],
+  "verified": false,
+  "featured": false
+}
