@@ -1,0 +1,19 @@
+{
+  "slug": "tldr",
+  "repo": "tldr-pages/tldr",
+  "name": "tldr",
+  "tagline": "Collaborative cheatsheets for console commands 📚.",
+  "category": "developer-tools",
+  "tags": [
+    "android",
+    "bsd",
+    "cheatsheet",
+    "cheatsheets",
+    "cli",
+    "command-line",
+    "console",
+    "documentation"
+  ],
+  "verified": false,
+  "featured": false
+}
