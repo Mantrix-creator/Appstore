@@ -1,0 +1,19 @@
+{
+  "slug": "maigret",
+  "repo": "soxoj/maigret",
+  "name": "maigret",
+  "tagline": "🕵️‍♂️ Collect a dossier on a person by username from 6K websites",
+  "category": "developer-tools",
+  "tags": [
+    "cli",
+    "cybersecurity",
+    "identification",
+    "information-gathering",
+    "infosec",
+    "investigation",
+    "open-source",
+    "osint"
+  ],
+  "verified": false,
+  "featured": false
+}

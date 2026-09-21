@@ -1,0 +1,19 @@
+{
+  "slug": "oh-my-pi",
+  "repo": "can1357/oh-my-pi",
+  "name": "oh-my-pi",
+  "tagline": "⌥ Coding agent with the IDE wired in",
+  "category": "developer-tools",
+  "tags": [
+    "ai-agent",
+    "ai-coding-agent",
+    "anthropic",
+    "bun",
+    "claude",
+    "cli",
+    "coding-assistant",
+    "llm"
+  ],
+  "verified": false,
+  "featured": false
+}

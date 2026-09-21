@@ -1,0 +1,19 @@
+{
+  "slug": "orca",
+  "repo": "stablyai/orca",
+  "name": "orca",
+  "tagline": "Orca is the ADE for working with a fleet of parallel agents. Run any coding agent with your own subscription. Available on desktop, mobile and remote runtime.",
+  "category": "developer-tools",
+  "tags": [
+    "ade",
+    "agent-ide",
+    "ai-agents",
+    "claude-code",
+    "cli",
+    "codex",
+    "cursor-agent",
+    "devtools"
+  ],
+  "verified": false,
+  "featured": false
+}
