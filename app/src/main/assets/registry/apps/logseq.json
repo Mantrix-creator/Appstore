@@ -1,0 +1,24 @@
+{
+  "slug": "logseq",
+  "repo": "logseq/logseq",
+  "name": "Logseq",
+  "tagline": "A privacy-first, open-source knowledge base and outliner.",
+  "category": "productivity",
+  "tags": ["productivity", "notes", "outliner", "pkm"],
+  "verified": true,
+  "featured": true,
+  "assets": [
+    {
+      "platform": "android",
+      "arch": "universal",
+      "kind": "apk",
+      "match": "Logseq-android-.*\\.apk$"
+    },
+    {
+      "platform": "linux",
+      "arch": "x86_64",
+      "kind": "appimage",
+      "match": "Logseq-linux-x64-.*\\.AppImage$"
+    }
+  ]
+}

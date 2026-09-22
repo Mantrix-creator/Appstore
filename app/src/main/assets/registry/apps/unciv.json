@@ -1,0 +1,24 @@
+{
+  "slug": "unciv",
+  "repo": "yairm210/Unciv",
+  "name": "Unciv",
+  "tagline": "An open-source 4X civilization-building game for Android and Desktop.",
+  "category": "games",
+  "tags": ["game", "strategy", "civilization", "turn-based"],
+  "verified": true,
+  "featured": true,
+  "assets": [
+    {
+      "platform": "android",
+      "arch": "universal",
+      "kind": "apk",
+      "match": "Unciv.*\\.apk$"
+    },
+    {
+      "platform": "linux",
+      "arch": "universal",
+      "kind": "jar",
+      "match": "Unciv\\.jar$"
+    }
+  ]
+}

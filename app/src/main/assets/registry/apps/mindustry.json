@@ -1,0 +1,24 @@
+{
+  "slug": "mindustry",
+  "repo": "Anuken/Mindustry",
+  "name": "Mindustry",
+  "tagline": "A sandbox tower-defense game with factory building and resource management.",
+  "category": "games",
+  "tags": ["game", "strategy", "tower-defense", "sandbox"],
+  "verified": true,
+  "featured": true,
+  "assets": [
+    {
+      "platform": "android",
+      "arch": "universal",
+      "kind": "apk",
+      "match": "Mindustry.*\\.apk$"
+    },
+    {
+      "platform": "linux",
+      "arch": "universal",
+      "kind": "jar",
+      "match": "Mindustry\\.jar$"
+    }
+  ]
+}

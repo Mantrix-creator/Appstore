@@ -1,0 +1,8 @@
+{
+  "name": "AppStore",
+  "description": "Decentralized GitHub-native open-source app store for browsing, discovering, and installing apps directly from GitHub Releases.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "apps": [
+    "neovim",
+    "zed",
+    "ollama",
+    "obsidian",
+    "logseq",
+    "mindustry",
+    "unciv",
+    "lazydocker",
+    "helix",
+    "starship",
+    "lazygit",
+    "bat",
+    "ripgrep",
+    "fd"
+  ]
+}
