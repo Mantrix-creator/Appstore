@@ -488,6 +488,32 @@ class AppRepository(
         return@withContext null
     }
 
+    suspend fun getVersionHistory(owner: String, name: String, fetchMethod: FetchMethod = FetchMethod.HYBRID): List<GitHubRelease> = withContext(Dispatchers.IO) {
+        when (fetchMethod) {
+            FetchMethod.OFFLINE -> emptyList()
+            FetchMethod.CRAWLER -> gitCrawler.crawlReleasesFromAtom(owner, name)
+            FetchMethod.REST_API -> {
+                try {
+                    apiService.listReleases(owner, name, perPage = 20)
+                } catch (e: Exception) {
+                    emptyList()
+                }
+            }
+            FetchMethod.HYBRID -> {
+                val apiList = try {
+                    apiService.listReleases(owner, name, perPage = 20)
+                } catch (e: Exception) {
+                    null
+                }
+                if (!apiList.isNullOrEmpty()) {
+                    apiList
+                } else {
+                    gitCrawler.crawlReleasesFromAtom(owner, name)
+                }
+            }
+        }
+    }
+
     suspend fun getInstalledBySlug(slug: String): InstalledAppEntity? = withContext(Dispatchers.IO) {
         return@withContext dao.getInstalledAppBySlug(slug)
     }

@@ -146,6 +146,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _readmeText = MutableStateFlow<String?>(null)
     val readmeText: StateFlow<String?> = _readmeText.asStateFlow()
 
+    private val _versionHistory = MutableStateFlow<List<GitHubRelease>>(emptyList())
+    val versionHistory: StateFlow<List<GitHubRelease>> = _versionHistory.asStateFlow()
+
+    private val _isLoadingHistory = MutableStateFlow(false)
+    val isLoadingHistory: StateFlow<Boolean> = _isLoadingHistory.asStateFlow()
+
     private val _detailError = MutableStateFlow<String?>(null)
     val detailError: StateFlow<String?> = _detailError.asStateFlow()
 
@@ -420,6 +426,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             _selectedApp.value = null
             _readmeText.value = null
+            _versionHistory.value = emptyList()
+            _isLoadingHistory.value = true
             _detailError.value = null
 
             try {
@@ -433,9 +441,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
                 val readme = repository.getReadme(owner, repoName, resolved.github.defaultBranch)
                 _readmeText.value = readme
+
+                try {
+                    val history = repository.getVersionHistory(owner, repoName, method)
+                    _versionHistory.value = if (history.isNotEmpty()) history else listOfNotNull(resolved.latestRelease)
+                } catch (e: Exception) {
+                    _versionHistory.value = listOfNotNull(resolved.latestRelease)
+                }
+
                 updateRateLimit()
             } catch (e: Exception) {
                 _detailError.value = e.message ?: "Failed to load app details"
+            } finally {
+                _isLoadingHistory.value = false
             }
         }
     }

@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.example.appstore.data.models.GitHubRelease
 import com.example.appstore.data.models.GitHubReleaseAsset
 import com.example.appstore.data.models.InstallTarget
 import com.example.appstore.data.models.ResolvedApp
@@ -55,9 +56,13 @@ fun AppDetailScreen(
 
     val app by viewModel.selectedApp.collectAsState()
     val readme by viewModel.readmeText.collectAsState()
+    val versionHistory by viewModel.versionHistory.collectAsState()
+    val isLoadingHistory by viewModel.isLoadingHistory.collectAsState()
     val error by viewModel.detailError.collectAsState()
     val installedApps by viewModel.installedApps.collectAsState()
     val progressMap by viewModel.installProgressMap.collectAsState()
+
+    var selectedDetailTab by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(owner, repo) {
         viewModel.loadAppDetail(owner, repo)
@@ -327,145 +332,185 @@ fun AppDetailScreen(
                     }
                 }
 
-                // Release Info & Multi-Platform Artifacts Browser
-                if (release != null) {
-                    item {
-                        Card(
-                            colors = CardDefaults.cardColors(containerColor = AppSurface),
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .border(1.dp, AppBorder, RoundedCornerShape(12.dp))
-                        ) {
-                            Column(modifier = Modifier.padding(16.dp)) {
-                                Row(
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Column {
-                                        Text(
-                                            text = "Release: ${release.tagName}",
-                                            style = MaterialTheme.typography.titleLarge,
-                                            color = TextPrimary
-                                        )
-                                        val publishedDate = remember(release.publishedAt) {
-                                            try { release.publishedAt.take(10) } catch (e: Exception) { "" }
-                                        }
-                                        if (publishedDate.isNotEmpty()) {
-                                            Text("Published $publishedDate", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-                                        }
-                                    }
+                // Navigation Tabs: [Overview & README] and [Version History]
+                item {
+                    TabRow(
+                        selectedTabIndex = selectedDetailTab,
+                        containerColor = AppSurface,
+                        contentColor = AppPrimary,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .border(1.dp, AppBorder, RoundedCornerShape(10.dp))
+                    ) {
+                        Tab(
+                            selected = selectedDetailTab == 0,
+                            onClick = { selectedDetailTab = 0 },
+                            text = { Text("Overview & README", fontWeight = FontWeight.SemiBold) },
+                            icon = { Icon(Icons.Default.Description, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                            selectedContentColor = AppPrimary,
+                            unselectedContentColor = TextSecondary,
+                            modifier = Modifier.testTag("tab_overview_readme")
+                        )
+                        Tab(
+                            selected = selectedDetailTab == 1,
+                            onClick = { selectedDetailTab = 1 },
+                            text = {
+                                val count = versionHistory.size
+                                Text(
+                                    if (count > 0) "Version History ($count)" else "Version History",
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            },
+                            icon = { Icon(Icons.Default.History, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                            selectedContentColor = AppPrimary,
+                            unselectedContentColor = TextSecondary,
+                            modifier = Modifier.testTag("tab_version_history")
+                        )
+                    }
+                }
 
-                                    TextButton(onClick = {
-                                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(release.htmlUrl))
-                                        context.startActivity(intent)
-                                    }) {
-                                        Text("GitHub ↗", color = AppPrimary)
-                                    }
-                                }
-
-                                Spacer(Modifier.height(12.dp))
-
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 4.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = "Multi-Platform Artifacts (${release.assets.size})",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = TextPrimary
-                                    )
-                                    IconButton(onClick = { assetsExpanded = !assetsExpanded }) {
-                                        Icon(
-                                            imageVector = if (assetsExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                            contentDescription = "Toggle Assets",
-                                            tint = TextSecondary
-                                        )
-                                    }
-                                }
-
-                                if (assetsExpanded) {
-                                    Spacer(Modifier.height(6.dp))
-
-                                    // OS Filter chips for artifacts
-                                    LazyRow(
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                if (selectedDetailTab == 0) {
+                    // TAB 0: Current Release Artifacts & README Content
+                    if (release != null) {
+                        item {
+                            Card(
+                                colors = CardDefaults.cardColors(containerColor = AppSurface),
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .border(1.dp, AppBorder, RoundedCornerShape(12.dp))
+                            ) {
+                                Column(modifier = Modifier.padding(16.dp)) {
+                                    Row(
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
-                                        items(TargetPlatform.entries) { plat ->
-                                            val assetCount = if (plat == TargetPlatform.ALL) {
-                                                release.assets.size
-                                            } else {
-                                                release.assets.count { TargetPlatform.detectPlatformForAsset(it.name) == plat }
+                                        Column {
+                                            Text(
+                                                text = "Release: ${release.tagName}",
+                                                style = MaterialTheme.typography.titleLarge,
+                                                color = TextPrimary
+                                            )
+                                            val publishedDate = remember(release.publishedAt) {
+                                                try { release.publishedAt.take(10) } catch (e: Exception) { "" }
                                             }
+                                            if (publishedDate.isNotEmpty()) {
+                                                Text("Published $publishedDate", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                                            }
+                                        }
 
-                                            if (plat == TargetPlatform.ALL || assetCount > 0) {
-                                                val isSelected = plat == selectedAssetPlatform
-                                                FilterChip(
-                                                    selected = isSelected,
-                                                    onClick = { selectedAssetPlatform = plat },
-                                                    label = {
-                                                        Text("${plat.shortName} ($assetCount)", fontSize = 11.sp)
-                                                    },
-                                                    leadingIcon = {
-                                                        Icon(
-                                                            imageVector = getDetailPlatformIcon(plat),
-                                                            contentDescription = null,
-                                                            modifier = Modifier.size(14.dp)
-                                                        )
-                                                    },
-                                                    colors = FilterChipDefaults.filterChipColors(
-                                                        selectedContainerColor = AppPrimary,
-                                                        selectedLabelColor = TextPrimary,
-                                                        containerColor = AppSurfaceVariant,
-                                                        labelColor = TextSecondary
-                                                    ),
-                                                    shape = RoundedCornerShape(8.dp)
-                                                )
-                                            }
+                                        TextButton(onClick = {
+                                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(release.htmlUrl))
+                                            context.startActivity(intent)
+                                        }) {
+                                            Text("GitHub ↗", color = AppPrimary)
                                         }
                                     }
 
-                                    Spacer(Modifier.height(10.dp))
+                                    Spacer(Modifier.height(12.dp))
 
-                                    val filteredAssets = remember(release.assets, selectedAssetPlatform) {
-                                        if (selectedAssetPlatform == TargetPlatform.ALL) release.assets
-                                        else release.assets.filter { TargetPlatform.detectPlatformForAsset(it.name) == selectedAssetPlatform }
-                                    }
-
-                                    if (filteredAssets.isEmpty()) {
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(16.dp),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Text(
-                                                "No artifacts found for ${selectedAssetPlatform.title}.",
-                                                color = TextMuted,
-                                                style = MaterialTheme.typography.bodyMedium
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 4.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = "Multi-Platform Artifacts (${release.assets.size})",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = TextPrimary
+                                        )
+                                        IconButton(onClick = { assetsExpanded = !assetsExpanded }) {
+                                            Icon(
+                                                imageVector = if (assetsExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                                contentDescription = "Toggle Assets",
+                                                tint = TextSecondary
                                             )
                                         }
-                                    } else {
-                                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                            filteredAssets.forEach { asset ->
-                                                ReleaseAssetCard(
-                                                    asset = asset,
-                                                    app = resolvedApp,
-                                                    onInstall = {
-                                                        viewModel.installApp(
-                                                            resolvedApp,
-                                                            asset.browserDownloadUrl,
-                                                            if (asset.name.endsWith(".apk", ignoreCase = true)) "apk" else "raw-binary",
-                                                            InstallTarget.SANDBOX
-                                                        )
-                                                    }
+                                    }
+
+                                    if (assetsExpanded) {
+                                        Spacer(Modifier.height(6.dp))
+
+                                        // OS Filter chips for artifacts
+                                        LazyRow(
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
+                                            items(TargetPlatform.entries) { plat ->
+                                                val assetCount = if (plat == TargetPlatform.ALL) {
+                                                    release.assets.size
+                                                } else {
+                                                    release.assets.count { TargetPlatform.detectPlatformForAsset(it.name) == plat }
+                                                }
+
+                                                if (plat == TargetPlatform.ALL || assetCount > 0) {
+                                                    val isSelected = plat == selectedAssetPlatform
+                                                    FilterChip(
+                                                        selected = isSelected,
+                                                        onClick = { selectedAssetPlatform = plat },
+                                                        label = {
+                                                            Text("${plat.shortName} ($assetCount)", fontSize = 11.sp)
+                                                        },
+                                                        leadingIcon = {
+                                                            Icon(
+                                                                imageVector = getDetailPlatformIcon(plat),
+                                                                contentDescription = null,
+                                                                modifier = Modifier.size(14.dp)
+                                                            )
+                                                        },
+                                                        colors = FilterChipDefaults.filterChipColors(
+                                                            selectedContainerColor = AppPrimary,
+                                                            selectedLabelColor = TextPrimary,
+                                                            containerColor = AppSurfaceVariant,
+                                                            labelColor = TextSecondary
+                                                        ),
+                                                        shape = RoundedCornerShape(8.dp)
+                                                    )
+                                                }
+                                            }
+                                        }
+
+                                        Spacer(Modifier.height(10.dp))
+
+                                        val filteredAssets = remember(release.assets, selectedAssetPlatform) {
+                                            if (selectedAssetPlatform == TargetPlatform.ALL) release.assets
+                                            else release.assets.filter { TargetPlatform.detectPlatformForAsset(it.name) == selectedAssetPlatform }
+                                        }
+
+                                        if (filteredAssets.isEmpty()) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(16.dp),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Text(
+                                                    "No artifacts found for ${selectedAssetPlatform.title}.",
+                                                    color = TextMuted,
+                                                    style = MaterialTheme.typography.bodyMedium
                                                 )
+                                            }
+                                        } else {
+                                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                                filteredAssets.forEach { asset ->
+                                                    ReleaseAssetCard(
+                                                        asset = asset,
+                                                        app = resolvedApp,
+                                                        onInstall = {
+                                                            viewModel.installApp(
+                                                                resolvedApp,
+                                                                asset.browserDownloadUrl,
+                                                                if (asset.name.endsWith(".apk", ignoreCase = true)) "apk" else "raw-binary",
+                                                                InstallTarget.SANDBOX
+                                                            )
+                                                        }
+                                                    )
+                                                }
                                             }
                                         }
                                     }
@@ -473,36 +518,148 @@ fun AppDetailScreen(
                             }
                         }
                     }
-                }
 
-                // README
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(
-                            text = "README",
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = TextPrimary
-                        )
+                    // README
+                    item {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "README",
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    color = TextPrimary
+                                )
 
-                        Card(
-                            colors = CardDefaults.cardColors(containerColor = AppSurface),
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .border(1.dp, AppBorder, RoundedCornerShape(12.dp))
-                        ) {
-                            Box(modifier = Modifier.padding(16.dp)) {
-                                if (readme.isNullOrBlank()) {
-                                    Text("No README available.", color = TextMuted)
-                                } else {
-                                    Text(
-                                        text = cleanMarkdown(readme!!),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = TextPrimary,
-                                        lineHeight = 22.sp
-                                    )
+                                if (!readme.isNullOrBlank()) {
+                                    IconButton(
+                                        onClick = {
+                                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                            val clip = ClipData.newPlainText("README", readme)
+                                            clipboard.setPrimaryClip(clip)
+                                            Toast.makeText(context, "Copied README to clipboard", Toast.LENGTH_SHORT).show()
+                                        },
+                                        modifier = Modifier.size(32.dp)
+                                    ) {
+                                        Icon(Icons.Default.ContentCopy, contentDescription = "Copy README", tint = TextSecondary, modifier = Modifier.size(16.dp))
+                                    }
                                 }
                             }
+
+                            Card(
+                                colors = CardDefaults.cardColors(containerColor = AppSurface),
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .border(1.dp, AppBorder, RoundedCornerShape(12.dp))
+                            ) {
+                                Box(modifier = Modifier.padding(16.dp)) {
+                                    if (readme.isNullOrBlank()) {
+                                        Text("No README available.", color = TextMuted)
+                                    } else {
+                                        Text(
+                                            text = cleanMarkdown(readme!!),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = TextPrimary,
+                                            lineHeight = 22.sp
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    // TAB 1: Version History
+                    item {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column {
+                                Text(
+                                    text = "Version History",
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    color = TextPrimary
+                                )
+                                Text(
+                                    text = "Past releases, changelogs & download artifacts",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = TextSecondary
+                                )
+                            }
+
+                            TextButton(onClick = {
+                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/$owner/$repo/releases"))
+                                context.startActivity(intent)
+                            }) {
+                                Text("Releases ↗", color = AppPrimary)
+                            }
+                        }
+                    }
+
+                    if (isLoadingHistory) {
+                        item {
+                            Card(
+                                colors = CardDefaults.cardColors(containerColor = AppSurface),
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .border(1.dp, AppBorder, RoundedCornerShape(12.dp))
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(32.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        CircularProgressIndicator(color = AppPrimary, modifier = Modifier.size(28.dp), strokeWidth = 2.dp)
+                                        Text("Loading version history from GitHub...", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                                    }
+                                }
+                            }
+                        }
+                    } else if (versionHistory.isEmpty()) {
+                        item {
+                            Card(
+                                colors = CardDefaults.cardColors(containerColor = AppSurface),
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .border(1.dp, AppBorder, RoundedCornerShape(12.dp))
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(24.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text("No release history recorded for this repository.", color = TextMuted)
+                                }
+                            }
+                        }
+                    } else {
+                        items(versionHistory) { rel ->
+                            val isLatest = rel.tagName == release?.tagName
+                            VersionHistoryItemCard(
+                                release = rel,
+                                app = resolvedApp,
+                                isLatest = isLatest,
+                                onInstallAsset = { asset ->
+                                    viewModel.installApp(
+                                        resolvedApp,
+                                        asset.browserDownloadUrl,
+                                        if (asset.name.endsWith(".apk", ignoreCase = true)) "apk" else "raw-binary",
+                                        InstallTarget.SANDBOX
+                                    )
+                                }
+                            )
                         }
                     }
                 }
@@ -653,6 +810,222 @@ private fun ReleaseAssetCard(
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
                     )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun VersionHistoryItemCard(
+    release: GitHubRelease,
+    app: ResolvedApp,
+    isLatest: Boolean,
+    onInstallAsset: (GitHubReleaseAsset) -> Unit
+) {
+    val context = LocalContext.current
+    var isExpanded by remember { mutableStateOf(isLatest) }
+    var showAssets by remember { mutableStateOf(false) }
+
+    val publishedDate = remember(release.publishedAt) {
+        try { release.publishedAt.take(10) } catch (e: Exception) { "" }
+    }
+
+    Card(
+        colors = CardDefaults.cardColors(containerColor = AppSurface),
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(
+                1.dp,
+                if (isLatest) AppPrimary.copy(alpha = 0.5f) else AppBorder,
+                RoundedCornerShape(12.dp)
+            )
+            .testTag("version_history_item_${release.tagName}")
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            // Version Header Row
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Surface(
+                        color = if (isLatest) AppPrimary.copy(alpha = 0.15f) else AppSurfaceVariant,
+                        shape = RoundedCornerShape(6.dp)
+                    ) {
+                        Text(
+                            text = release.tagName,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold,
+                            color = if (isLatest) AppPrimary else TextPrimary,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+
+                    if (isLatest) {
+                        Surface(
+                            color = AppSuccess.copy(alpha = 0.15f),
+                            shape = RoundedCornerShape(4.dp)
+                        ) {
+                            Text(
+                                text = "LATEST",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = AppSuccess,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
+
+                    if (release.prerelease) {
+                        Surface(
+                            color = AppWarning.copy(alpha = 0.15f),
+                            shape = RoundedCornerShape(4.dp)
+                        ) {
+                            Text(
+                                text = "PRE-RELEASE",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = AppWarning,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
+                }
+
+                IconButton(
+                    onClick = {
+                        val url = if (release.htmlUrl.isNotBlank()) release.htmlUrl else "https://github.com/${app.repo}/releases/tag/${release.tagName}"
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                        context.startActivity(intent)
+                    },
+                    modifier = Modifier.size(32.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.OpenInNew,
+                        contentDescription = "View on GitHub",
+                        tint = TextSecondary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
+
+            // Release Title & Date
+            if (!release.name.isNullOrBlank() && release.name != release.tagName) {
+                Text(
+                    text = release.name,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = TextPrimary
+                )
+            }
+
+            if (publishedDate.isNotBlank()) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(Icons.Default.DateRange, contentDescription = null, tint = TextMuted, modifier = Modifier.size(14.dp))
+                    Text(
+                        text = "Released $publishedDate",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextMuted
+                    )
+                }
+            }
+
+            // Release Notes / Changelog (Collapsible)
+            if (!release.body.isNullOrBlank()) {
+                HorizontalDivider(color = AppBorder)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable { isExpanded = !isExpanded }
+                        .padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Release Notes / Changelog",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = TextSecondary
+                    )
+                    Icon(
+                        imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                        contentDescription = "Toggle Changelog",
+                        tint = TextSecondary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+
+                if (isExpanded) {
+                    Surface(
+                        color = AppSurfaceVariant,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = cleanMarkdown(release.body),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextPrimary,
+                            lineHeight = 18.sp,
+                            modifier = Modifier.padding(12.dp)
+                        )
+                    }
+                }
+            }
+
+            // Artifacts / Downloads for this version
+            if (release.assets.isNotEmpty()) {
+                HorizontalDivider(color = AppBorder)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable { showAssets = !showAssets }
+                        .padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Icon(Icons.Default.Archive, contentDescription = null, tint = AppPrimary, modifier = Modifier.size(16.dp))
+                        Text(
+                            text = "Downloadable Artifacts (${release.assets.size})",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = TextPrimary
+                        )
+                    }
+                    Icon(
+                        imageVector = if (showAssets) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                        contentDescription = "Toggle Assets",
+                        tint = TextSecondary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+
+                if (showAssets) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        release.assets.forEach { asset ->
+                            ReleaseAssetCard(
+                                asset = asset,
+                                app = app,
+                                onInstall = { onInstallAsset(asset) }
+                            )
+                        }
+                    }
                 }
             }
         }
